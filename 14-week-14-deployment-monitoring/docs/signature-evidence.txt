@@ -1,0 +1,22 @@
+# bukti signing rilis campus_notify (password keystore tidak dicatat di berkas ini)
+
+$ keytool -list -v -keystore ~/keys/campus_notify-release.jks -alias campus_notify
+Alias name: campus_notify
+Owner: CN=Adam Bahy Maulana, OU=JTI Polinema, O=Polinema, L=Malang, C=ID
+Valid from: Tue Dec 15 12:31:12 WIB 2026 until: Sat May 02 12:31:12 WIB 2054
+	 SHA256: 6D:E1:C1:62:5A:71:3A:A8:D6:C2:0C:D2:53:3D:27:C8:61:DA:36:1B:F6:DB:E5:39:FA:49:E3:C1:1C:E5:1A:9E
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+
+$ keytool -printcert -jarfile app-release.aab
+Owner: CN=Adam Bahy Maulana, OU=JTI Polinema, O=Polinema, L=Malang, C=ID
+Valid from: Tue Dec 15 12:31:12 WIB 2026 until: Sat May 02 12:31:12 WIB 2054
+	 SHA256: 6D:E1:C1:62:5A:71:3A:A8:D6:C2:0C:D2:53:3D:27:C8:61:DA:36:1B:F6:DB:E5:39:FA:49:E3:C1:1C:E5:1A:9E
+
+$ apksigner verify --print-certs app-release.apk
+Signer #1 certificate DN: CN=Adam Bahy Maulana, OU=JTI Polinema, O=Polinema, L=Malang, C=ID
+Signer #1 certificate SHA-256 digest: 6de1c1625a713aa8d6c20cd2533d27c861da361bf6dbe539fa49e3c11ce51a9e
+Signer #1 certificate SHA-1 digest: eab1df07c6991a60692967ae90ed5f06db93aec2
+Signer #1 certificate MD5 digest: e376ac7f7a1ea3a108025d660135602c
+
+$ git check-ignore -v campus_notify/android/key.properties

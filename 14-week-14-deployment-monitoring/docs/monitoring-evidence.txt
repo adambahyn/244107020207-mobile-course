@@ -1,0 +1,37 @@
+# build release dipasang ke perangkat uji (Infinix X6851 / 121512545B015596)
+
+$ adb shell dumpsys package com.example.campus_notify | grep -E "versionName|versionCode|firstInstallTime"
+    versionCode=3 minSdk=24 targetSdk=36
+    versionName=1.2.0
+      firstInstallTime=2026-12-15 13:03:28
+
+$ adb logcat -d | grep -E "FirebaseApp|FirebaseCrashlytics|FirebaseInitProvider"
+12-15 13:03:33.151  6894  6894 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-15 13:03:33.172  6894  6894 I FirebaseCrashlytics: Initializing Firebase Crashlytics 20.1.1 for com.example.campus_notify
+12-15 13:03:33.189  6894  6894 I FirebaseInitProvider: FirebaseApp initialization successful
+12-15 13:03:33.460  6894 15897 I FirebaseCrashlytics: Saved version control info
+
+$ adb logcat -d -s flutter:V
+--------- beginning of main
+12-15 13:03:33.453  6894 15927 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+Satu-satunya baris `I/flutter` berasal dari engine (Impeller backend), bukan dari
+kode aplikasi: `Monitoring.log`/`safeLog` tidak memancarkan output pada build
+release, sehingga token/API key tidak muncul di logcat.
+
+# uji crash pada build release (crash disengaja dari adb, lalu app dibuka ulang)
+$ adb shell am crash com.example.campus_notify
+$ adb logcat -d | grep -i crashlytics
+12-15 13:07:35.202 17601 17647 I TranSucc.CrashlyticsWork: handle Crash: procName = com.example.campus_notify, pkgName = com.example.campus_notify, BIHash = 67cbfeea8c92fe680dc0e475a3b32237, DB-hash = bc27bf59b79894ae6b91f06b476566c7, crash_type = crash, inc_count = 1 , appVersionName = 1.2.0, db_size = 0, visible = fg, stack = 'android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-15 13:07:35.202 17601 17647 I TranSucc.CrashlyticsWork: 	at android.app.Activi...'(Length=740)
+12-15 13:07:35.202 17601 17647 I TranSucc.CrashlyticsWork: Send UNION TNE not support
+12-15 13:07:36.058 17674 17674 I FirebaseCrashlytics: Initializing Firebase Crashlytics 20.1.1 for com.example.campus_notify
+12-15 13:07:36.098 17674 17698 I FirebaseCrashlytics: Saved version control info
+12-15 13:07:36.139 17674 17709 I TRuntime.CctTransportBackend: Making request to: https://crashlyticsreports-pa.googleapis.com/v1/firelog/legacy/batchlog
+12-15 13:07:38.046 17674 17709 I TRuntime.CctTransportBackend: Status Code: 200
+12-15 13:08:34.684 17674 17709 I TRuntime.CctTransportBackend: Making request to: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog
+
+Arti: Crashlytics menangkap RemoteServiceException$CrashedByAdbException (appVersionName = 1.2.0),
+lalu pada peluncuran berikutnya membuat permintaan unggah ke
+https://crashlyticsreports-pa.googleapis.com/v1/firelog/legacy/batchlog
+=> pipeline crash report aktif dari perangkat. Dashboard Firebase tidak dibuka
+pada laporan ini karena proyek tidak bisa diakses dari lingkungan pengerjaan.
