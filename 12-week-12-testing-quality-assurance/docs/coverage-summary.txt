@@ -1,0 +1,51 @@
+Ringkasan coverage (flutter test --coverage)
+TOTAL: 389/526 baris = 74.0%
+
+Per direktori:
+  lib                                                        0/   2    0.0%
+  lib/core                                                  15/  17   88.2%
+  lib/features/ai/data/datasources                           1/   9   11.1%
+  lib/features/ai/data/repositories                         29/  30   96.7%
+  lib/features/ai/domain/entities                            2/   2  100.0%
+  lib/features/ai/domain/usecases                            8/   8  100.0%
+  lib/features/ai/presentation/pages                        88/ 106   83.0%
+  lib/features/ai/presentation/providers                    29/  36   80.6%
+  lib/features/announcements/data/datasources               25/  25  100.0%
+  lib/features/announcements/data/models                    14/  21   66.7%
+  lib/features/announcements/data/repositories              19/  22   86.4%
+  lib/features/announcements/domain/entities                 1/   1  100.0%
+  lib/features/announcements/domain/usecases                 8/  10   80.0%
+  lib/features/announcements/presentation/pages             63/  66   95.5%
+  lib/features/announcements/presentation/providers         17/  54   31.5%
+  lib/features/auth/data/datasources                         0/  33    0.0%
+  lib/features/auth/data/repositories                       18/  18  100.0%
+  lib/features/auth/domain/entities                          1/   1  100.0%
+  lib/features/auth/presentation/pages                      38/  38  100.0%
+  lib/features/auth/presentation/providers                  13/  27   48.1%
+
+Per file:
+  lib/core/failures.dart                                     2/   4   50.0%
+  lib/core/format.dart                                      13/  13  100.0%
+  lib/features/ai/data/datasources/ai_key_store.dart         1/   9   11.1%
+  lib/features/ai/data/repositories/inferhub_assistant.dart   29/  30   96.7%
+  lib/features/ai/domain/entities/chat_message.dart          2/   2  100.0%
+  lib/features/ai/domain/usecases/ask_assistant.dart         8/   8  100.0%
+  lib/features/ai/presentation/pages/assistant_page.dart    88/ 106   83.0%
+  lib/features/ai/presentation/providers/ai_providers.dart   29/  36   80.6%
+  lib/features/announcements/data/datasources/announcement_local_source.dart   25/  25  100.0%
+  lib/features/announcements/data/models/announcement_model.dart   14/  21   66.7%
+  lib/features/announcements/data/repositories/announcement_repository_impl.dart   19/  22   86.4%
+  lib/features/announcements/domain/entities/announcement.dart    1/   1  100.0%
+  lib/features/announcements/domain/usecases/get_announcements.dart    3/   5   60.0%
+  lib/features/announcements/domain/usecases/search_announcements.dart    5/   5  100.0%
+  lib/features/announcements/presentation/pages/announcement_page.dart   21/  23   91.3%
+  lib/features/announcements/presentation/pages/announcement_search_page.dart   42/  43   97.7%
+  lib/features/announcements/presentation/providers/announcement_providers.dart    6/  43   14.0%
+  lib/features/announcements/presentation/providers/announcement_search.dart   11/  11  100.0%
+  lib/features/auth/data/datasources/api_client.dart         0/  23    0.0%
+  lib/features/auth/data/datasources/token_store.dart        0/  10    0.0%
+  lib/features/auth/data/repositories/auth_repository_impl.dart   18/  18  100.0%
+  lib/features/auth/domain/entities/session.dart             1/   1  100.0%
+  lib/features/auth/presentation/pages/login_page.dart      38/  38  100.0%
+  lib/features/auth/presentation/providers/auth_providers.dart   13/  27   48.1%
+  lib/routes.dart                                            0/   2    0.0%
