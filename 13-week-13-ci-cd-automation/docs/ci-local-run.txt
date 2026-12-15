@@ -1,0 +1,18 @@
+# Bukti eksekusi lokal pipeline CI (menggantikan GitHub Actions yang belum bisa dijalankan)
+# setara dengan .github/workflows/flutter-ci.yml: format check -> analyze -> test+coverage -> build APK
+
+$ dart format --set-exit-if-changed --output=none lib test integration_test
+Formatted 48 files (0 changed) in 0.57 seconds.
+exit=0
+
+$ flutter analyze
+Analyzing campus_notify...                                      
+No issues found! (ran in 15.7s)
+
+$ flutter test --coverage
+00:43 +47: C:/Kuliah/Tingkat 3/PEMMOB/13-week-13-ci-cd-automation/campus_notify/test/search_announcements_test.dart: query kosong mengembalikan semua item apa adanya
+00:43 +48: C:/Kuliah/Tingkat 3/PEMMOB/13-week-13-ci-cd-automation/campus_notify/test/search_announcements_test.dart: kata tengah judul juga cocok
+00:48 +49: All tests passed!
+
+$ ls coverage/lcov.info
+-rw-r--r-- 1 adamb 197609 6392 Dec 15 13:18 coverage/lcov.info
