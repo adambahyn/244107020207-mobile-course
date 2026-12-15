@@ -67,15 +67,24 @@ concurrency:
 
 ## Hasil verifikasi mesin (lokal, sebelum pipeline)
 
+Jalankan lokal dengan urutan yang sama seperti pipeline. Output lengkap ada di
+[`docs/ci-local-run.txt`](docs/ci-local-run.txt).
+
 ```
+dart format --set-exit-if-changed --output=none lib test integration_test
+Formatted 48 files (0 changed) in 0.57 seconds.
+
 flutter analyze
-No issues found! (ran in 16.6s)
+No issues found! (ran in 15.7s)
 
-flutter test
-00:49 +49: All tests passed!
+flutter test --coverage
+00:48 +49: All tests passed!
+$ ls coverage/lcov.info
+-rw-r--r-- 1 adamb 197609 6392 coverage/lcov.info
 
-dart format --set-exit-if-changed lib test integration_test
-(no output = semua file sudah sesuai format)
+flutter build apk --debug
+Running Gradle task 'assembleDebug'...  335.8s
+\u221a Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
 ## Bukti pipeline
@@ -83,16 +92,30 @@ dart format --set-exit-if-changed lib test integration_test
 Hasil run GitHub Actions, tautan run, dan ringkasan artifact ada di
 [`docs/ci-report.md`](docs/ci-report.md).
 
+Karena workflow repo belum bisa di-push (scope `workflow` pada token OAuth
+belum diotorisasi), urutan langkah yang sama dijalankan lokal dan hasilnya
+direkam apa adanya di [`docs/ci-local-run.txt`](docs/ci-local-run.txt) --
+termasuk `dart format` bersih, `analyze` tanpa temuan, 49 test lulus, coverage
+`lcov.info` terbentuk, dan debug APK berhasil dibangun.
+
+## Screenshot (perangkat fisik)
+
+| Berkas | Isi |
+|---|---|
+| `screenshots/13-01-login.png` | halaman login build debug minggu 13 |
+| `screenshots/13-02-feed.png` | feed pengumuman setelah login (artikel tampil, `Keluar` tersedia) |
+
 ## Struktur folder
 
 ```
 13-week-13-ci-cd-automation/
 ├── README.md              # laporan ini
 ├── docs/
-│   └── ci-report.md       # bukti run pipeline + artifact
+│   ├── ci-report.md       # bukti run pipeline + artifact
+│   └── ci-local-run.txt   # output nyata pipeline yang dijalankan lokal
 ├── workflows/
 │   └── flutter-ci.yml     # salinan pipeline
-├── screenshots/           # bukti tampilan (tidak dipakai, pipeline ini non-UI)
+├── screenshots/           # bukti dari perangkat fisik (login + feed)
 ├── lib/ test/             # salinan kode yang diuji pipeline
 └── campus_notify/         # project Flutter yang di-build pipeline
 ```
