@@ -44,6 +44,13 @@ void main() {
     await tester.pumpWidget(_app(store));
     await tester.pumpAndSettle();
 
+    // Field login sengaja dikosongkan di build rilis (F6: tidak ada
+    // kredensial demo yang tertanam di binary), jadi diisini lewat input test.
+    await tester.enterText(
+      find.byKey(const Key('email-field')),
+      'mahasiswa@polinema.ac.id',
+    );
+    await tester.enterText(find.byKey(const Key('password-field')), 'rahasia123');
     await tester.tap(find.byKey(const Key('login-button')));
     await tester.pumpAndSettle();
 

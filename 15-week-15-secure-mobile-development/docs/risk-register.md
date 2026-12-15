@@ -29,3 +29,4 @@ diverifikasi).
 Dua risiko tertinggi yang masih terbuka adalah **R4 (otorisasi sisi klien)** dan
 **R3 (tanpa pinning)** — keduanya tidak bisa ditutup dari sisi aplikasi saja dan
 membutuhkan backend/infrastruktur kampus.
+| R13 | Kredensial demo tertanam di binary rilis | M1/M9 | Rendah | Sedang | Ditutup | Field login dikosongkan (`login_page.dart`), string `rahasia123` dihapus dari sumber minggu 15 | `grep -rn "rahasia123" 15-week-15-secure-mobile-development/lib` → 0 hasil |

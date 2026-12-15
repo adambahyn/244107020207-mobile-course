@@ -1,7 +1,7 @@
 # Security Review — campus_notify (Minggu 15)
 
 Ruang lingkup: branch `develop`, commit induk Minggu 12 `ea5744e`, project
-`15-week-15-secure-mobile-development/campus_notify`, versi `1.2.0+3`.
+`15-week-15-secure-mobile-development/campus_notify`, versi `1.3.0+4` (`versionName=1.3.0`, `versionCode=4`).
 Dokumen pendamping: [`threat-model.md`](threat-model.md),
 [`risk-register.md`](risk-register.md),
 [`run-as-evidence.txt`](run-as-evidence.txt).
@@ -149,9 +149,48 @@ flutter build apk --release --obfuscate --split-debug-info=build/symbols
 flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
 ```
 
-Hasil dan ukuran: `build-release.txt`. `build/symbols/app.sym` disimpan lokal dan
-tidak masuk repo (sudah tercakup `campus_notify/.gitignore` baris `build/`);
-crash release dipetakan balik dengan `flutter symbolize -d build/symbols/app.sym`.
+Hasil dan ukuran: `build-release.txt`. Pada Android, `--split-debug-info`
+menghasilkan `build/symbols/app.android-arm.symbols`,
+`app.android-arm64.symbols`, `app.android-x64.symbols` (bukan `app.sym` seperti
+pada iOS). Folder `build/symbols` tidak masuk repo (tertakup `.gitignore` baris
+`build/`). Catatan: release Dart memakai simbol terpisah, tetapi ELF native
+masih memuat DWARF — warning build: `The generated ELF library contains
+unobfuscated DWARF debugging information.`
+
+### F6 — kredensial demo tertanam di dalam binary (M1, M9)
+
+`login_page.dart` menginisialisasi form dengan nilai default:
+
+```dart
+final _email = TextEditingController(text: 'mahasiswa@polinema.ac.id');
+final _password = TextEditingController(text: 'rahasia123');
+```
+
+Akibatnya string `rahasia123` ada di dalam APK/AAB rilis dan dapat diambil
+langsung dari binary (`strings`/`unzip`), meski backend-nya mock. Perbaikan
+Minggu 15: kedua field dikosongkan, kredensial demo dihapus dari sumber:
+
+```dart
+final _email = TextEditingController();
+final _password = TextEditingController();
+```
+
+Dampak: `test/login_page_test.dart` dan `integration_test/app_test.dart` kini
+mengisi field secara eksplisit (bukan mengandalkan isi awal). Bukti sumber:
+`grep -rn "rahasia123" 15-week-15-secure-mobile-development/lib` → 0 hasil
+(`docs/grep-secrets.txt`).
+
+Bukti binary (APK rilis 1.3.0+4, sesudah perbaikan):
+
+```
+$ unzip -q app-release.apk -d w15apk && cd w15apk
+$ grep -ac "rahasia123"        lib/arm64-v8a/libapp.so   -> 0
+$ grep -ac "mahasiswa@polinema" lib/arm64-v8a/libapp.so  -> 0
+$ grep -ac "Campus Notify"      lib/arm64-v8a/libapp.so  -> 2   (kontrol: string lain tetap ada)
+```
+
+Perbandingan dengan artefak pra-perbaikan tidak dapat diulang karena APK
+1.0.0+1 sudah ditimpa build baru; temuan F6 murni dari pembacaan sumber.
 
 ## 2. Signing rilis
 

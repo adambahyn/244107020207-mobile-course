@@ -14,6 +14,13 @@ void main() {
 
     // Sesi lama (token tersimpan) langsung masuk beranda; login hanya jika perlu.
     if (find.byKey(const Key('login-button')).evaluate().isNotEmpty) {
+      // Build rilis tidak lagi menyemayamkan kredensial demo (F6),
+      // jadi field login diisi eksplisit oleh test.
+      await tester.enterText(
+        find.byKey(const Key('email-field')),
+        'mahasiswa@polinema.ac.id',
+      );
+      await tester.enterText(find.byKey(const Key('password-field')), 'rahasia123');
       await tester.tap(find.byKey(const Key('login-button')));
       await tester.pumpAndSettle();
     }

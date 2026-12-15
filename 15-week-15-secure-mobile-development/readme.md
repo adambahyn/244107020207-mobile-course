@@ -1,6 +1,6 @@
 # Minggu 15 - Secure Mobile Development
 
-Project: `campus_notify` (folder `campus_notify/`), versi **1.2.0+3**, package
+Project: `campus_notify` (folder `campus_notify/`), versi **1.3.0+4** (`versionName=1.3.0`, `versionCode=4`), package
 `com.example.campus_notify`. Perangkat uji: Infinix X6851 `121512545B015596`,
 Android 13, 1080×2436.
 
@@ -21,10 +21,11 @@ Dokumen pendukung: [`docs/security-review.md`](docs/security-review.md),
 | `print` payload notifikasi + log di build release (M1, M6) | `safeLog` + `redact()` + gerbang `if (!kDebugMode) return;` | `grep -rn "print(\|debugPrint"` di `lib/` → 0; logcat release → 0 baris log aplikasi |
 | TODO signing debug (M8) | `signingConfigs.release` + `key.properties` (di-ignore) | sertifikat rilis SHA-256 `6de1c162…1a9e` cocok dengan keystore |
 | Backup/transfer data diizinkan (M1, M2) | `allowBackup="false"` + `dataExtractionRules` + `networkSecurityConfig` (cleartext dimatikan) | `docs/manifest-evidence.txt` |
-| Binary tanpa proteksi (M7) | `--obfuscate --split-debug-info=build/symbols` | APK 50.566.127 B, AAB 49.628.817 B, 3 berkas `.symbols` |
+| Binary tanpa proteksi (M7) | `--obfuscate --split-debug-info=build/symbols` | APK 50.566.131 B (SHA-1 `fd7ba61c…4246e`), AAB 49.628.496 B, 3 berkas `app.android-*.symbols` |
+| Kredensial demo tertanam di binary (M1, M9) | F6: field login dikosongkan, `rahasia123` dihapus dari `lib/` | `grep -rn "rahasia123" lib` → 0 hasil |
 
-Mutu kode: `flutter analyze` → `No issues found! (ran in 51.9s)`;
-`flutter test` → `00:55 +53: All tests passed!`.
+Mutu kode: `flutter analyze` → `No issues found! (ran in 17.2s)`;
+`flutter test` → `00:38 +53: All tests passed!`.
 
 ## Perubahan kode
 
@@ -74,7 +75,7 @@ kecepatan rilis), 2 diterima.
 | `screenshots/15-02-login-terisi.png` | kredensial uji terisi (kata sandi tertutup titik) |
 | `screenshots/15-03-feed-setelah-login.png` | feed pengumuman setelah login |
 | `screenshots/15-04-detail-pengumuman.png` | detail pengumuman (`Pengumuman #1003`) |
-| `screenshots/15-05-release-obfuscated.png` | build release ter-obfuscate yang berjalan di perangkat |
+| `screenshots/15-05-release-obfuscated.png` | build release ter-obfuscate 1.3.0 yang berjalan di perangkat (login + feed dari APK rilis, bukan debug) |
 
 ## Cara menjalankan & memverifikasi
 
@@ -84,7 +85,9 @@ flutter analyze && flutter test
 flutter build apk --release --obfuscate --split-debug-info=build/symbols
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 
-# bukti penyimpanan aman (butuh build debug untuk run-as)
+# bukti penyimpanan aman (butuh build DEBUG; pada build rilis run-as ditolak:
+#   "run-as: package not debuggable" — lihat docs/run-as-evidence.txt)
+flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell run-as com.example.campus_notify ls /data/data/com.example.campus_notify/shared_prefs
 adb exec-out "run-as com.example.campus_notify tar -c shared_prefs" > prefs.tar
 

@@ -12,8 +12,10 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _email = TextEditingController(text: 'mahasiswa@polinema.ac.id');
-  final _password = TextEditingController(text: 'rahasia123');
+  // ponytail: kredensial demo dihapus dari binary rilis (F6).
+  // Field dikosongkan; placeholder hanya Closure, tidak pernah jadi nilai input.
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   String? _error;
 
   @override

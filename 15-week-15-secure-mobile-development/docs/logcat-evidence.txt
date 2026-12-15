@@ -1,29 +1,28 @@
 # logcat build release vs build debug (perangkat uji 121512545B015596)
 
-## build RELEASE ter-obfuscate + ter-signing
-$ adb install -r app-release.apk && adb shell monkey -p com.example.campus_notify ...
+## build RELEASE 1.3.0+4 ter-obfuscate + ter-signing (build final, tanpa kredensial demo)
+$ adb install app-release.apk && adb shell monkey -p com.example.campus_notify -c android.intent.category.LAUNCHER 1
 $ adb logcat -d -s flutter:V
 --------- beginning of main
-12-15 13:19:24.518 19526 20788 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
-(hanya 1 baris, berasal dari engine; 0 baris log dari kode aplikasi -> tidak ada token/API key di logcat)
+12-15 15:49:37.559 10935 12755 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+# total 2 baris (1 baris header + 1 baris engine); 0 baris log dari kode aplikasi.
 
-## build DEBUG (pembanding)
-$ adb install app-debug.apk && monkey -p ...
+$ adb logcat -d | grep -ciE "rahasia123|mock-access|Bearer |access_token"
+0
+# tidak ada token, email, atau isi pengumuman di seluruh buffer logcat.
+
+## build DEBUG (pembanding, minggu yang sama)
+$ adb install app-debug.apk && adb shell monkey -p com.example.campus_notify ...
 $ adb logcat -d -s flutter:V
 --------- beginning of main
 12-15 13:17:31.386 11693 19499 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
 12-15 13:17:31.517 11693 19507 I flutter : The Dart VM service is listening on http://127.0.0.1:37149/mkBfquVlEfE=/
-(build debug juga menambah baris VM service; tidak ada string kredensial)
+# build debug menambah baris VM service; tetap tidak ada string kredensial.
 
 ## mekanisme yang membuat release senyap
-$ sed -n 30,45p campus_notify/lib/core/logging.dart
-  }
-  return out;
-}
+$ sed -n '34,42p' campus_notify/lib/core/logging.dart
 
 /// Log aman: hanya aktif pada build debug, isi pesan sudah disanitasi.
-/// Build release tidak mencatat apa pun ke logcat (verifikasi: `adb logcat -s
-/// flutter:D app`).
 void safeLog(String message, {String name = 'app', Object? error}) {
   if (!kDebugMode) return;
   dev.log(redact(message), name: name, error: error);
@@ -33,4 +32,4 @@ void safeLog(String message, {String name = 'app', Object? error}) {
 - Jalur log saat 401 (refresh ditolak) tidak bisa dipancing di perangkat: repositori auth masih mock in-app
   (lib/features/auth/data/repositories/auth_repository_impl.dart:37 access: 'mock-access-for-$email'),
   sehingga hanya ada di backend nyata. Yang diuji: unit test redaksi + kode guard kDebugMode.
-- Unit test terkait: test/logging_test.dart (4 uji redaksi) -> '00:53 +49: All tests passed!'
+- Unit test terkait: test/logging_test.dart; total suite minggu 15 -> '00:38 +53: All tests passed!'
