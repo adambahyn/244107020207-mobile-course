@@ -1,0 +1,54 @@
+$ grep -n "allowBackup\|fullBackupContent\|dataExtractionRules\|usesCleartextTraffic\|networkSecurityConfig\|exported" campus_notify/android/app/src/main/AndroidManifest.xml
+10:        android:allowBackup="false"
+11:        android:fullBackupContent="false"
+12:        android:dataExtractionRules="@xml/data_extraction_rules"
+13:        android:usesCleartextTraffic="false"
+14:        android:networkSecurityConfig="@xml/network_security_config">
+17:            android:exported="true"
+
+$ grep -n "service\|receiver\|provider" campus_notify/android/app/src/main/AndroidManifest.xml
+(kosong: tidak ada service/receiver/provider yang dideklarasikan aplikasi)
+
+$ cat campus_notify/android/app/src/main/res/xml/network_security_config.xml
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hanya TLS dengan CA sistem yang dipercaya. Cleartext (HTTP) ditolak
+  supaya token/API key tidak pernah terkirim tanpa enkripsi.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.inferhub.dev</domain>
+        <domain includeSubdomains="true">example-campus-api.test</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
+
+$ cat campus_notify/android/app/src/main/res/xml/data_extraction_rules.xml
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Backup awan dan transfer-ke-perangkat dinonaktifkan supaya token/API key
+  di Keystore tidak ikut tersalin lewat Google Backup.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

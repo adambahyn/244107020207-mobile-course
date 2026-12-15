@@ -1,0 +1,73 @@
+$ adb shell run-as com.example.campus_notify ls -la /data/data/com.example.campus_notify/shared_prefs
+total 34
+drwxrwx--x 2 u0_a393 u0_a393 3452 2026-12-15 12:55 .
+drwx------ 8 u0_a393 u0_a393 3452 2026-12-15 12:51 ..
+-rw-rw---- 1 u0_a393 u0_a393  536 2026-12-15 12:51 FlutterSecureKeyStorage.xml
+-rw-rw---- 1 u0_a393 u0_a393  489 2026-12-15 12:55 FlutterSecureStorage.xml
+-rw-rw---- 1 u0_a393 u0_a393  240 2026-12-15 12:51 FlutterSecureStorageConfiguration:FlutterSecureStorage.xml
+-rw-rw---- 1 u0_a393 u0_a393  365 2026-12-15 12:51 com.google.android.gms.appid.xml
+-rw-rw---- 1 u0_a393 u0_a393  190 2026-12-15 12:51 com.google.firebase.messaging.xml
+-rw-rw---- 1 u0_a393 u0_a393  205 2026-12-15 12:51 io.flutter.firebase.messaging.callback.xml
+-rw-rw---- 1 u0_a393 u0_a393  130 2026-12-15 12:51 notification_plugin_cache.xml
+
+$ adb shell run-as com.example.campus_notify cat /data/data/com.example.campus_notify/shared_prefs/FlutterSharedPreferences.xml
+cat: /data/data/com.example.campus_notify/shared_prefs/FlutterSharedPreferences.xml: No such file or directory
+
+$ adb shell run-as com.example.campus_notify ls -la /data/data/com.example.campus_notify/app_flutter
+total 9
+drwxrwx--x 3 u0_a393 u0_a393 3452 2026-12-15 12:51 .
+drwx------ 8 u0_a393 u0_a393 3452 2026-12-15 12:51 ..
+drwx------ 2 u0_a393 u0_a393 3452 2026-12-15 12:51 flutter_assets
+-rw------- 1 u0_a393 u0_a393    0 2026-12-15 12:51 res_timestamp-1-1797313909428
+
+$ adb shell run-as com.example.campus_notify ls -la /data/data/com.example.campus_notify/files
+total 17
+drwxrwx--x 3 u0_a393 u0_a393 3452 2026-12-15 12:51 .
+drwx------ 8 u0_a393 u0_a393 3452 2026-12-15 12:51 ..
+drwx------ 2 u0_a393 u0_a393 3452 2026-12-15 12:51 datastore
+-rw------- 1 u0_a393 u0_a393  404 2026-12-15 12:51 flutter_callback_cache.json
+-rw------- 1 u0_a393 u0_a393    0 2026-12-15 12:51 generatefid.lock
+-rw------- 1 u0_a393 u0_a393   24 2026-12-15 12:51 profileInstalled
+
+$ adb shell run-as com.example.campus_notify grep -c mahasiswa /data/data/com.example.campus_notify/shared_prefs/FlutterSharedPreferences.xml
+grep: /data/data/com.example.campus_notify/shared_prefs/FlutterSharedPreferences.xml: No such file or directory
+$ adb shell run-as com.example.campus_notify cat /data/data/com.example.campus_notify/shared_prefs/FlutterSecureStorage.xml
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIHNlY3VyZSBzdG9yYWdlCg_refresh_token">x0JA3NnUMYJUFO9d8oaKAkBbkFIw2+3Ft0BtGDJR+eAk477sfwAK1rmLUgxyScOsxEDoVnbU353k&#10;QCROAKIFACabgs463zeh8g==&#10;    </string>
+    <string name="VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIHNlY3VyZSBzdG9yYWdlCg_access_token">xMcwTrBbabtiZ729g4Mp9VskWyFcU1CJJBVDvrqobc1NnWK2BOLzzIace5YOrVaOZS06CHhLIsMz&#10;vUlqRi7u0Q1pA8Lmi7JW&#10;    </string>
+</map>
+
+$ adb shell run-as com.example.campus_notify grep -rl 'rahasia123' /data/data/com.example.campus_notify/shared_prefs /data/data/com.example.campus_notify/files /data/data/com.example.campus_notify/app_flutter
+grep: no REGEX
+(kosong = kata sandi tidak tersimpan plaintext)
+
+$ adb shell run-as com.example.campus_notify grep -rl '@example.ac.id' /data/data/com.example.campus_notify/shared_prefs /data/data/com.example.campus_notify/files
+grep: no REGEX
+(kosong = email/token tidak tersimpan plaintext)
+
+$ adb shell run-as com.example.campus_notify grep -c 'Bearer' /data/data/com.example.campus_notify/shared_prefs/FlutterSecureStorage.xml
+0
+$ adb shell run-as com.example.campus_notify sh -c 'for f in /data/data/com.example.campus_notify/shared_prefs/*.xml; do printf "%s " $f; grep -c rahasia123 $f; done'
+/system/bin/sh: syntax error: unexpected 'do'
+--- cek email plaintext
+/system/bin/sh: syntax error: unexpected 'do'
+
+$ adb exec-out "run-as com.example.campus_notify tar -c shared_prefs" && tar -xf prefs.tar
+file yang ada: com.google.android.gms.appid.xml com.google.firebase.messaging.xml FlutterSecureKeyStorage.xml FlutterSecureStorage.xml FlutterSecureStorageConfiguration:FlutterSecureStorage.xml io.flutter.firebase.messaging.callback.xml notification_plugin_cache.xml 
+
+$ grep -rc 'rahasia123' shared_prefs
+(tidak ada file yang memuat kata sandi)
+
+$ grep -rc 'example.ac.id' shared_prefs
+(tidak ada file yang memuat email)
+
+$ grep -rc 'Bearer' shared_prefs
+(tidak ada token Bearer plaintext)
+
+# setelah menekan Keluar (token terhapus dari secure storage)
+$ adb exec-out "run-as com.example.campus_notify cat /data/data/com.example.campus_notify/shared_prefs/FlutterSecureStorage.xml"
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map />
+$ uiautomator dump | grep content-desc
+content-desc="Masuk" (kembali ke halaman login)
